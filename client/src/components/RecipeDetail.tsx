@@ -1,0 +1,140 @@
+import { Recipe } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Clock, Users, ChefHat } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useState } from "react";
+
+interface RecipeDetailProps {
+  recipe: Recipe;
+}
+
+export function RecipeDetail({ recipe }: RecipeDetailProps) {
+  const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
+  
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case "Easy":
+        return "bg-chart-2 text-white";
+      case "Medium":
+        return "bg-chart-3 text-white";
+      case "Hard":
+        return "bg-chart-4 text-white";
+      default:
+        return "";
+    }
+  };
+
+  const toggleIngredient = (index: number) => {
+    const newChecked = new Set(checkedIngredients);
+    if (newChecked.has(index)) {
+      newChecked.delete(index);
+    } else {
+      newChecked.add(index);
+    }
+    setCheckedIngredients(newChecked);
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <img
+          src={recipe.image}
+          alt={`${recipe.title} - finished dish`}
+          className="w-full max-h-96 object-cover rounded-xl"
+        />
+      </div>
+
+      <div className="mb-6">
+        <h1 className="font-serif text-3xl md:text-4xl font-bold mb-2" data-testid="text-recipe-title">
+          {recipe.title}
+        </h1>
+        <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+          <span className="text-lg">{recipe.cuisine}</span>
+          <Badge className={getDifficultyColor(recipe.difficulty)}>
+            {recipe.difficulty}
+          </Badge>
+        </div>
+      </div>
+
+      <Card className="p-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Clock className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <div className="text-sm text-muted-foreground">Prep Time</div>
+              <div className="font-semibold" data-testid="text-prep-time">{recipe.prepTime} min</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <ChefHat className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <div className="text-sm text-muted-foreground">Cook Time</div>
+              <div className="font-semibold" data-testid="text-cook-time">{recipe.cookTime} min</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Users className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <div className="text-sm text-muted-foreground">Servings</div>
+              <div className="font-semibold" data-testid="text-servings">{recipe.servings}</div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1">
+          <Card className="p-6 lg:sticky lg:top-4">
+            <h2 className="font-serif text-2xl font-semibold mb-4">Ingredients</h2>
+            <Separator className="mb-4" />
+            <ul className="space-y-3">
+              {recipe.ingredients.map((ingredient, index) => (
+                <li key={index} className="flex items-start gap-3">
+                  <Checkbox
+                    id={`ingredient-${index}`}
+                    checked={checkedIngredients.has(index)}
+                    onCheckedChange={() => toggleIngredient(index)}
+                    data-testid={`checkbox-ingredient-${index}`}
+                  />
+                  <label
+                    htmlFor={`ingredient-${index}`}
+                    className={`cursor-pointer flex-1 ${
+                      checkedIngredients.has(index)
+                        ? "line-through text-muted-foreground"
+                        : ""
+                    }`}
+                  >
+                    {ingredient}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-2">
+          <h2 className="font-serif text-2xl font-semibold mb-4">Instructions</h2>
+          <Separator className="mb-6" />
+          <ol className="space-y-6">
+            {recipe.steps.map((step, index) => (
+              <li key={index} className="flex gap-4" data-testid={`step-${index}`}>
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">
+                  {index + 1}
+                </div>
+                <p className="flex-1 pt-2 leading-relaxed">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}
