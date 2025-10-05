@@ -1,5 +1,5 @@
 // Replit Auth integration - see blueprint:javascript_log_in_with_replit
-import { users, recipes, shoppingList, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem } from "@shared/schema";
+import { users, recipes, shoppingList, mealPlans, mealPlanEntries, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem, type MealPlan, type InsertMealPlan, type MealPlanEntry, type InsertMealPlanEntry } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, sql, and } from "drizzle-orm";
 
@@ -21,6 +21,13 @@ export interface IStorage {
   getShoppingListRecipes(userId: string): Promise<Recipe[]>;
   isInShoppingList(userId: string, recipeId: number): Promise<boolean>;
   clearShoppingList(userId: string): Promise<void>;
+  
+  // Meal plan methods
+  getAllMealPlans(category?: string): Promise<MealPlan[]>;
+  getMealPlan(id: number): Promise<MealPlan | undefined>;
+  getMealPlanWithEntries(id: number): Promise<(MealPlan & { entries: (MealPlanEntry & { recipe: Recipe })[] }) | undefined>;
+  createMealPlan(plan: InsertMealPlan): Promise<MealPlan>;
+  createMealPlanEntry(entry: InsertMealPlanEntry): Promise<MealPlanEntry>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -182,6 +189,64 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(shoppingList)
       .where(eq(shoppingList.userId, userId));
+  }
+
+  // Meal plan methods
+  async getAllMealPlans(category?: string): Promise<MealPlan[]> {
+    if (category) {
+      return await db
+        .select()
+        .from(mealPlans)
+        .where(eq(mealPlans.category, category as any));
+    }
+    return await db.select().from(mealPlans);
+  }
+
+  async getMealPlan(id: number): Promise<MealPlan | undefined> {
+    const [plan] = await db
+      .select()
+      .from(mealPlans)
+      .where(eq(mealPlans.id, id));
+    return plan || undefined;
+  }
+
+  async getMealPlanWithEntries(id: number): Promise<(MealPlan & { entries: (MealPlanEntry & { recipe: Recipe })[] }) | undefined> {
+    const [plan] = await db
+      .select()
+      .from(mealPlans)
+      .where(eq(mealPlans.id, id));
+    
+    if (!plan) return undefined;
+
+    const entries = await db
+      .select({
+        entry: mealPlanEntries,
+        recipe: recipes,
+      })
+      .from(mealPlanEntries)
+      .innerJoin(recipes, eq(mealPlanEntries.recipeId, recipes.id))
+      .where(eq(mealPlanEntries.planId, id));
+
+    return {
+      ...plan,
+      entries: entries.map(e => ({ ...e.entry, recipe: e.recipe })),
+    };
+  }
+
+  async createMealPlan(plan: InsertMealPlan): Promise<MealPlan> {
+    const [newPlan] = await db
+      .insert(mealPlans)
+      .values(plan)
+      .returning();
+    return newPlan;
+  }
+
+  async createMealPlanEntry(entry: InsertMealPlanEntry): Promise<MealPlanEntry> {
+    const [newEntry] = await db
+      .insert(mealPlanEntries)
+      .values(entry)
+      .returning();
+    return newEntry;
   }
 }
 
