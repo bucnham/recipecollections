@@ -24,7 +24,7 @@ export default function ShoppingList() {
       await apiRequest("DELETE", "/api/shopping-list");
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"], exact: false });
     },
   });
 
@@ -33,7 +33,7 @@ export default function ShoppingList() {
       await apiRequest("DELETE", `/api/shopping-list/${recipeId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"], exact: false });
     },
   });
 

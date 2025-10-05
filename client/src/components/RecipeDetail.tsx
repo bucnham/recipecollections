@@ -36,8 +36,7 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
       await apiRequest("POST", `/api/shopping-list/${recipe.id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list", recipe.id, "check"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"], exact: false });
       toast({
         title: "Added to shopping list",
         description: `${recipe.title} has been added to your shopping list.`,
@@ -50,8 +49,7 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
       await apiRequest("DELETE", `/api/shopping-list/${recipe.id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list", recipe.id, "check"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"], exact: false });
       toast({
         title: "Removed from shopping list",
         description: `${recipe.title} has been removed from your shopping list.`,
