@@ -1,0 +1,67 @@
+# Recipe Browsing Application
+
+## Overview
+A full-stack recipe browsing application with a database of 17,000+ recipes. Users can browse, search, and filter recipes by title, ingredients, cuisine, and tags.
+
+## Project Architecture
+
+### Database
+- PostgreSQL database with 17,050 recipes
+- Recipes include:
+  - Title, image, ingredients, instructions
+  - Tags (vegan, pasta, Italian, etc.)
+  - Cuisine, difficulty, prep/cook time, servings
+  
+### Backend
+- Express.js server
+- Drizzle ORM for database access
+- API endpoints:
+  - `GET /api/recipes` - Get all recipes with optional search and tag filters
+  - `GET /api/recipes/:id` - Get a specific recipe by ID
+
+### Frontend
+- React with TypeScript
+- TanStack Query for data fetching
+- Wouter for routing
+- Tailwind CSS + Shadcn UI components
+- Pages:
+  - Home (`/`) - Browse recipes with search
+  - Recipe Detail (`/recipe/:id`) - View full recipe details
+
+## Recent Changes (October 5, 2025)
+- Migrated from in-memory storage to PostgreSQL database
+- Seeded database with 17,050 recipes:
+  - 50 high-quality recipes from DummyJSON API
+  - 17,000 generated recipes with realistic structure
+- Updated schema with recipe model including all required fields
+- Implemented search functionality by title and ingredients
+- Updated all frontend components to use database via API
+
+## Data Structure
+```typescript
+interface Recipe {
+  id: number;
+  title: string;
+  image: string;
+  ingredients: string[];
+  instructions: string[];
+  tags: string[];
+  cuisine: string | null;
+  prepTime: string | null;
+  cookTime: string | null;
+  servings: string | null;
+  difficulty: string | null;
+}
+```
+
+## Running the Application
+- Start: `npm run dev` (already configured in workflow)
+- Database migration: `npm run db:push`
+- Seed database: `tsx server/seed.ts` (only needs to be run once)
+
+## Design
+- Orange primary color theme
+- Playfair Display for headings, Inter for body text
+- Dark mode support
+- Clean, scannable layout without long introductions
+- Responsive grid layout for recipe cards
