@@ -53,24 +53,12 @@ function addAmountToIngredient(ingredient: string, index: number): string {
   return `${defaultAmounts[index % defaultAmounts.length]} ${ingredient.toLowerCase()}`;
 }
 
-// Function to generate placeholder image URL
-function getPlaceholderImage(cuisine: string): string {
-  const foodImages = [
-    "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop", // Salad
-    "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop", // Pizza
-    "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=300&fit=crop", // Burger
-    "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=300&fit=crop", // Pancakes
-    "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop", // Pasta
-    "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&h=300&fit=crop", // Soup
-    "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=400&h=300&fit=crop", // Sushi
-    "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop", // Healthy bowl
-    "https://images.unsplash.com/photo-1565895405227-5a97c8e1e4e0?w=400&h=300&fit=crop", // Steak
-    "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400&h=300&fit=crop", // Curry
-  ];
-  
-  // Return a random image for variety
-  const index = cuisine.length % foodImages.length;
-  return foodImages[index];
+// Function to generate placeholder image URL using picsum.photos (reliable service)
+function getPlaceholderImage(recipeNum: number): string {
+  // Use picsum.photos with different seeds for variety
+  // This service provides reliable placeholder images
+  const seed = recipeNum % 1000;
+  return `https://picsum.photos/seed/${seed}/400/300`;
 }
 
 async function fetchDummyJSONRecipes(): Promise<DummyJSONRecipe[]> {
@@ -162,7 +150,7 @@ async function generateSyntheticRecipes(count: number) {
       
       recipesToInsert.push({
         title: `${cookingMethod} ${cuisine} ${mealType} #${recipeNum}`,
-        image: getPlaceholderImage(cuisine),
+        image: getPlaceholderImage(recipeNum),
         ingredients: ingredients,
         instructions: [
           "Prepare all ingredients and gather necessary equipment",
