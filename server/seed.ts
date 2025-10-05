@@ -18,38 +18,40 @@ interface DummyJSONRecipe {
   mealType: string[];
 }
 
-// Sample recipe data from various cuisines and types to reach 17,000+ recipes
-const sampleRecipes = [
-  // Italian Recipes
-  {
-    title: "Classic Margherita Pizza",
-    cuisine: "Italian",
-    tags: ["Italian", "Pizza", "Vegetarian"],
-    difficulty: "Medium",
-    prepTime: "30 minutes",
-    cookTime: "15 minutes",
-    servings: "4",
-    ingredients: [
-      "Pizza dough",
-      "San Marzano tomatoes",
-      "Fresh mozzarella",
-      "Fresh basil",
-      "Olive oil",
-      "Salt"
-    ],
-    instructions: [
-      "Preheat oven to 500°F (260°C)",
-      "Roll out pizza dough into a circle",
-      "Spread crushed tomatoes on the dough",
-      "Add torn mozzarella cheese",
-      "Drizzle with olive oil",
-      "Bake for 12-15 minutes",
-      "Top with fresh basil before serving"
-    ],
-    image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop"
-  },
-  // Add more sample recipes...
-];
+// Function to add realistic amounts to ingredients
+function addAmountToIngredient(ingredient: string, index: number): string {
+  // If ingredient already has an amount (contains numbers), return as-is
+  if (/^\d/.test(ingredient) || /\d+\s*(cup|tablespoon|teaspoon|pound|oz|gram|ml|liter)/.test(ingredient)) {
+    return ingredient;
+  }
+
+  // Common ingredient patterns with appropriate amounts
+  const patterns = [
+    { regex: /\b(flour|sugar|rice|quinoa|oats)\b/i, amounts: ["2 cups", "1½ cups", "3 cups", "1 cup"] },
+    { regex: /\b(butter|oil|cream)\b/i, amounts: ["2 tablespoons", "3 tablespoons", "¼ cup", "⅓ cup"] },
+    { regex: /\b(salt|pepper|paprika|cumin|oregano|thyme|rosemary)\b/i, amounts: ["1 teaspoon", "½ teaspoon", "¼ teaspoon", "1½ teaspoons"] },
+    { regex: /\b(garlic)\b/i, amounts: ["3 cloves", "4 cloves", "2 cloves", "5 cloves"] },
+    { regex: /\b(onion|potato|tomato|bell pepper|carrot)\b/i, amounts: ["1 large", "2 medium", "1 medium", "3 small"] },
+    { regex: /\b(chicken|beef|pork|fish|tofu)\b/i, amounts: ["1 pound", "1½ pounds", "12 oz", "8 oz"] },
+    { regex: /\b(egg)\b/i, amounts: ["2 large", "3 large", "4 large", "1 large"] },
+    { regex: /\b(milk|water|broth|stock)\b/i, amounts: ["2 cups", "1 cup", "3 cups", "1½ cups"] },
+    { regex: /\b(cheese)\b/i, amounts: ["1 cup shredded", "8 oz", "½ cup grated", "1 cup"] },
+    { regex: /\b(sauce|paste)\b/i, amounts: ["2 tablespoons", "3 tablespoons", "¼ cup", "1 tablespoon"] },
+    { regex: /\b(vanilla|extract)\b/i, amounts: ["1 teaspoon", "2 teaspoons", "½ teaspoon"] },
+    { regex: /\b(baking powder|baking soda)\b/i, amounts: ["1 teaspoon", "½ teaspoon", "2 teaspoons"] },
+  ];
+
+  for (const pattern of patterns) {
+    if (pattern.regex.test(ingredient)) {
+      const amount = pattern.amounts[index % pattern.amounts.length];
+      return `${amount} ${ingredient.toLowerCase()}`;
+    }
+  }
+
+  // Default amounts for unmatched ingredients
+  const defaultAmounts = ["1 cup", "2 tablespoons", "1 teaspoon", "½ cup", "¼ cup"];
+  return `${defaultAmounts[index % defaultAmounts.length]} ${ingredient.toLowerCase()}`;
+}
 
 // Function to generate placeholder image URL
 function getPlaceholderImage(cuisine: string): string {
@@ -87,7 +89,7 @@ async function seedDummyJSONRecipes() {
   const recipesToInsert = dummyRecipes.map(recipe => ({
     title: recipe.name,
     image: recipe.image,
-    ingredients: recipe.ingredients,
+    ingredients: recipe.ingredients.map((ing, idx) => addAmountToIngredient(ing, idx)),
     instructions: recipe.instructions,
     tags: recipe.tags,
     cuisine: recipe.cuisine,
@@ -98,7 +100,7 @@ async function seedDummyJSONRecipes() {
   }));
   
   await db.insert(recipes).values(recipesToInsert);
-  console.log('Inserted DummyJSON recipes');
+  console.log('Inserted DummyJSON recipes with amounts');
 }
 
 async function generateSyntheticRecipes(count: number) {
@@ -111,12 +113,18 @@ async function generateSyntheticRecipes(count: number) {
   const difficulties = ["Easy", "Medium", "Hard"];
   
   const baseIngredients = {
-    protein: ["chicken", "beef", "pork", "fish", "tofu", "eggs", "shrimp", "turkey"],
-    vegetables: ["tomatoes", "onions", "garlic", "bell peppers", "carrots", "broccoli", "spinach", "mushrooms"],
-    grains: ["rice", "pasta", "bread", "quinoa", "couscous", "noodles"],
-    spices: ["salt", "pepper", "olive oil", "soy sauce", "garlic powder", "paprika", "cumin", "oregano"],
-    dairy: ["butter", "cheese", "cream", "yogurt", "milk"]
+    protein: ["chicken breast", "ground beef", "pork chops", "salmon fillet", "firm tofu", "eggs", "shrimp", "turkey breast"],
+    vegetables: ["diced tomatoes", "chopped onions", "minced garlic", "sliced bell peppers", "shredded carrots", "broccoli florets", "fresh spinach", "sliced mushrooms"],
+    grains: ["white rice", "penne pasta", "whole wheat bread", "quinoa", "couscous", "rice noodles"],
+    spices: ["salt", "black pepper", "olive oil", "soy sauce", "garlic powder", "paprika", "ground cumin", "dried oregano"],
+    dairy: ["unsalted butter", "shredded cheese", "heavy cream", "plain yogurt", "whole milk"]
   };
+
+  const proteinAmounts = ["1 pound", "12 oz", "1½ pounds", "8 oz"];
+  const vegetableAmounts = ["1 cup", "2 cups", "1 medium", "2 large", "½ cup"];
+  const grainAmounts = ["2 cups", "1 cup", "8 oz", "1½ cups"];
+  const spiceAmounts = ["1 teaspoon", "2 tablespoons", "3 tablespoons", "½ teaspoon"];
+  const dairyAmounts = ["2 tablespoons", "1 cup", "½ cup", "¼ cup"];
   
   const batchSize = 100;
   const batches = Math.ceil(count / batchSize);
@@ -137,32 +145,31 @@ async function generateSyntheticRecipes(count: number) {
       if (recipeNum % 3 === 0) tags.push(dietaryTags[recipeNum % dietaryTags.length]);
       if (recipeNum % 5 === 0) tags.push(cookingMethod);
       
-      // Generate ingredients
+      // Generate ingredients with realistic amounts
       const ingredients = [
-        baseIngredients.protein[recipeNum % baseIngredients.protein.length],
-        baseIngredients.vegetables[(recipeNum + 1) % baseIngredients.vegetables.length],
-        baseIngredients.vegetables[(recipeNum + 2) % baseIngredients.vegetables.length],
-        baseIngredients.grains[recipeNum % baseIngredients.grains.length],
-        ...baseIngredients.spices.slice(0, 4),
+        `${proteinAmounts[recipeNum % proteinAmounts.length]} ${baseIngredients.protein[recipeNum % baseIngredients.protein.length]}`,
+        `${vegetableAmounts[(recipeNum + 1) % vegetableAmounts.length]} ${baseIngredients.vegetables[(recipeNum + 1) % baseIngredients.vegetables.length]}`,
+        `${vegetableAmounts[(recipeNum + 2) % vegetableAmounts.length]} ${baseIngredients.vegetables[(recipeNum + 2) % baseIngredients.vegetables.length]}`,
+        `${grainAmounts[recipeNum % grainAmounts.length]} ${baseIngredients.grains[recipeNum % baseIngredients.grains.length]}`,
+        `${spiceAmounts[0]} ${baseIngredients.spices[0]}`,
+        `${spiceAmounts[1]} ${baseIngredients.spices[1]}`,
+        `${spiceAmounts[2]} ${baseIngredients.spices[2]}`,
       ];
       
       if (recipeNum % 4 !== 0) {
-        ingredients.push(baseIngredients.dairy[recipeNum % baseIngredients.dairy.length]);
+        ingredients.push(`${dairyAmounts[recipeNum % dairyAmounts.length]} ${baseIngredients.dairy[recipeNum % baseIngredients.dairy.length]}`);
       }
       
       recipesToInsert.push({
         title: `${cookingMethod} ${cuisine} ${mealType} #${recipeNum}`,
         image: getPlaceholderImage(cuisine),
-        ingredients: ingredients.map(ing => {
-          const amount = ["1 cup", "2 tablespoons", "3 cloves", "1/2 pound", "1 teaspoon"][recipeNum % 5];
-          return `${amount} ${ing}`;
-        }),
+        ingredients: ingredients,
         instructions: [
           "Prepare all ingredients and gather necessary equipment",
           `${cookingMethod === "Grilled" ? "Preheat grill to medium-high heat" : cookingMethod === "Baked" ? "Preheat oven to 375°F" : "Heat a large pan over medium heat"}`,
-          `Cook the main protein (${ingredients[0]}) until ${difficulty === "Easy" ? "done" : "golden and cooked through"}`,
-          `Add vegetables (${ingredients[1]}, ${ingredients[2]}) and sauté for 5-7 minutes`,
-          `Add ${ingredients[3]} and cook according to package directions`,
+          `Cook the main protein until ${difficulty === "Easy" ? "done" : "golden and cooked through"}`,
+          `Add vegetables and sauté for 5-7 minutes`,
+          `Add grains and cook according to package directions`,
           "Season with spices and adjust to taste",
           "Serve hot and enjoy!"
         ],
@@ -179,7 +186,7 @@ async function generateSyntheticRecipes(count: number) {
     console.log(`Inserted batch ${batch + 1}/${batches} (${recipesToInsert.length} recipes)`);
   }
   
-  console.log(`Finished generating ${count} synthetic recipes`);
+  console.log(`Finished generating ${count} synthetic recipes with amounts`);
 }
 
 async function main() {
