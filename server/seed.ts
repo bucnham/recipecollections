@@ -273,24 +273,23 @@ async function main() {
     
     // Check if recipes already exist
     const existingRecipes = await db.select().from(recipes).limit(1);
-    if (existingRecipes.length > 0) {
-      console.log('Recipes already exist in database. Skipping seed.');
+    if (existingRecipes.length === 0) {
+      // Seed DummyJSON recipes first (high quality, with real images and tags)
+      await seedDummyJSONRecipes();
+      
+      // Generate synthetic recipes to reach 17,000+
+      // These will have realistic structure and placeholder images
+      await generateSyntheticRecipes(17000);
+      
+      const totalRecipes = await db.select().from(recipes);
+      console.log(`Database seeding completed! Total recipes: ${totalRecipes.length}`);
+    } else {
+      console.log('Recipes already exist in database. Skipping recipe seeding.');
       const allRecipes = await db.select().from(recipes);
       console.log(`Total recipes in database: ${allRecipes.length}`);
-      return;
     }
     
-    // Seed DummyJSON recipes first (high quality, with real images and tags)
-    await seedDummyJSONRecipes();
-    
-    // Generate synthetic recipes to reach 17,000+
-    // These will have realistic structure and placeholder images
-    await generateSyntheticRecipes(17000);
-    
-    const totalRecipes = await db.select().from(recipes);
-    console.log(`Database seeding completed! Total recipes: ${totalRecipes.length}`);
-    
-    // Seed meal plans
+    // Seed meal plans (runs independently of recipe seeding)
     await seedMealPlans();
   } catch (error) {
     console.error('Error seeding database:', error);
