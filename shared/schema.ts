@@ -3,6 +3,7 @@ import {
   index,
   integer,
   jsonb,
+  pgEnum,
   pgTable,
   serial,
   text,
@@ -74,3 +75,66 @@ export const insertShoppingListSchema = createInsertSchema(shoppingList).omit({
 
 export type ShoppingListItem = typeof shoppingList.$inferSelect;
 export type InsertShoppingListItem = z.infer<typeof insertShoppingListSchema>;
+
+// Enums for meal plans
+export const planCategoryEnum = pgEnum("plan_category", [
+  "beginner",
+  "vegetarian",
+  "family",
+  "healthy",
+  "quick",
+  "budget"
+]);
+
+export const dayOfWeekEnum = pgEnum("day_of_week", [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday"
+]);
+
+export const mealTypeEnum = pgEnum("meal_type", [
+  "breakfast",
+  "lunch",
+  "dinner"
+]);
+
+// Meal plans table
+export const mealPlans = pgTable("meal_plans", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  category: planCategoryEnum("category").notNull(),
+  heroImage: text("hero_image"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMealPlanSchema = createInsertSchema(mealPlans).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export type MealPlan = typeof mealPlans.$inferSelect;
+export type InsertMealPlan = z.infer<typeof insertMealPlanSchema>;
+
+// Meal plan entries table - links recipes to meal plans by day and meal type
+export const mealPlanEntries = pgTable("meal_plan_entries", {
+  id: serial("id").primaryKey(),
+  planId: integer("plan_id").notNull().references(() => mealPlans.id, { onDelete: "cascade" }),
+  day: dayOfWeekEnum("day").notNull(),
+  mealType: mealTypeEnum("meal_type").notNull(),
+  recipeId: integer("recipe_id").notNull().references(() => recipes.id, { onDelete: "cascade" }),
+  position: integer("position").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMealPlanEntrySchema = createInsertSchema(mealPlanEntries).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export type MealPlanEntry = typeof mealPlanEntries.$inferSelect;
+export type InsertMealPlanEntry = z.infer<typeof insertMealPlanEntrySchema>;
