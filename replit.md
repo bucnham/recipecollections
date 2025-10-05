@@ -18,6 +18,11 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
 - API endpoints:
   - `GET /api/recipes` - Get all recipes with optional search and tag filters
   - `GET /api/recipes/:id` - Get a specific recipe by ID
+  - `POST /api/shopping-list/:recipeId` - Add a recipe to shopping list
+  - `DELETE /api/shopping-list/:recipeId` - Remove a recipe from shopping list
+  - `GET /api/shopping-list` - Get all recipes in shopping list
+  - `GET /api/shopping-list/:recipeId/check` - Check if recipe is in shopping list
+  - `DELETE /api/shopping-list` - Clear all recipes from shopping list
 
 ### Frontend
 - React with TypeScript
@@ -26,7 +31,9 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
 - Tailwind CSS + Shadcn UI components
 - Pages:
   - Home (`/`) - Browse recipes with search
-  - Recipe Detail (`/recipe/:id`) - View full recipe details
+  - Recipe Detail (`/recipe/:id`) - View full recipe details with add to shopping list button
+  - Shopping List (`/shopping-list`) - View shopping list with combined ingredients
+  - My Recipes (`/my-recipes`) - View saved favorite recipes
 
 ## Recent Changes (October 5, 2025)
 - Migrated from in-memory storage to PostgreSQL database
@@ -42,6 +49,13 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
   - Personalized home page for authenticated users
   - Session management with PostgreSQL storage
   - User data persisted in database
+- **Added Shopping List feature:**
+  - Users can add multiple recipes to their shopping list
+  - Intelligent ingredient combining (e.g., "1 cup flour" + "2 cups flour" = "3 cups flour")
+  - Shopping list page with checkable ingredients
+  - Header badge showing count of recipes in shopping list
+  - Add/remove individual recipes or clear all at once
+  - Real-time updates across all pages without page reloads
 
 ## Data Structure
 ```typescript
