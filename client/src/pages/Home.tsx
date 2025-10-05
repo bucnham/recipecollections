@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { RecipeCard } from "@/components/RecipeCard";
 import { SearchBar } from "@/components/SearchBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -7,7 +7,7 @@ import { Recipe } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Heart, LogOut } from "lucide-react";
+import { Heart, LogOut, ShoppingCart } from "lucide-react";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -23,6 +23,10 @@ export default function Home() {
   const { favorites } = useFavorites();
   const { user } = useAuth();
   const limit = 100;
+
+  const { data: shoppingListRecipes } = useQuery<Recipe[]>({
+    queryKey: ["/api/shopping-list"],
+  });
 
   const {
     data,
@@ -72,6 +76,17 @@ export default function Home() {
               )}
             </div>
             <div className="flex items-center gap-2">
+              <Link href="/shopping-list">
+                <Button variant="outline" className="gap-2" data-testid="button-shopping-list">
+                  <ShoppingCart className="h-4 w-4" />
+                  <span className="hidden sm:inline">Shopping List</span>
+                  {shoppingListRecipes && shoppingListRecipes.length > 0 && (
+                    <span className="ml-1 px-2 py-0.5 text-xs bg-primary text-primary-foreground rounded-full">
+                      {shoppingListRecipes.length}
+                    </span>
+                  )}
+                </Button>
+              </Link>
               <Link href="/my-recipes">
                 <Button variant="outline" className="gap-2" data-testid="button-my-recipes">
                   <Heart className="h-4 w-4" />
