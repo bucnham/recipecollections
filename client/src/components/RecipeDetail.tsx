@@ -1,10 +1,12 @@
 import { Recipe } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Clock, Users, ChefHat } from "lucide-react";
+import { Clock, Users, ChefHat, Heart } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
+import { useFavorites } from "@/hooks/use-favorites";
 
 interface RecipeDetailProps {
   recipe: Recipe;
@@ -12,6 +14,8 @@ interface RecipeDetailProps {
 
 export function RecipeDetail({ recipe }: RecipeDetailProps) {
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
+  const { toggleFavorite, isFavorite } = useFavorites();
+  const saved = isFavorite(recipe.id);
   
   const getDifficultyColor = (difficulty: string | null) => {
     if (!difficulty) return "";
@@ -49,9 +53,21 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
       </div>
 
       <div className="mb-6">
-        <h1 className="font-serif text-3xl md:text-4xl font-bold mb-2" data-testid="text-recipe-title">
-          {recipe.title}
-        </h1>
+        <div className="flex flex-wrap items-start justify-between gap-4 mb-2">
+          <h1 className="font-serif text-3xl md:text-4xl font-bold" data-testid="text-recipe-title">
+            {recipe.title}
+          </h1>
+          <Button
+            size="lg"
+            variant={saved ? "default" : "outline"}
+            onClick={() => toggleFavorite(recipe.id)}
+            data-testid="button-save-recipe"
+            className="gap-2"
+          >
+            <Heart className={`h-5 w-5 ${saved ? "fill-current" : ""}`} />
+            {saved ? "Saved" : "Save Recipe"}
+          </Button>
+        </div>
         <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
           {recipe.cuisine && <span className="text-lg">{recipe.cuisine}</span>}
           {recipe.difficulty && (

@@ -1,14 +1,19 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Clock, Users, Heart } from "lucide-react";
 import { Link } from "wouter";
 import { Recipe } from "@shared/schema";
+import { useFavorites } from "@/hooks/use-favorites";
 
 interface RecipeCardProps {
   recipe: Recipe;
 }
 
 export function RecipeCard({ recipe }: RecipeCardProps) {
+  const { toggleFavorite, isFavorite } = useFavorites();
+  const saved = isFavorite(recipe.id);
+  
   const getDifficultyColor = (difficulty: string | null) => {
     if (!difficulty) return "";
     
@@ -25,26 +30,43 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
   };
 
   return (
-    <Link href={`/recipe/${recipe.id}`}>
-      <Card
-        className="overflow-hidden hover-elevate active-elevate-2 cursor-pointer h-full flex flex-col"
-        data-testid={`card-recipe-${recipe.id}`}
-      >
-        <div className="relative aspect-[4/3] overflow-hidden">
+    <Card
+      className="overflow-hidden hover-elevate active-elevate-2 h-full flex flex-col relative"
+      data-testid={`card-recipe-${recipe.id}`}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <Link href={`/recipe/${recipe.id}`}>
           <img
             src={recipe.image}
             alt={`${recipe.title} - finished dish`}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover cursor-pointer"
             loading="lazy"
           />
-          {recipe.difficulty && (
-            <div className="absolute top-2 right-2">
-              <Badge className={getDifficultyColor(recipe.difficulty)}>
-                {recipe.difficulty}
-              </Badge>
-            </div>
-          )}
+        </Link>
+        {recipe.difficulty && (
+          <div className="absolute top-2 right-2">
+            <Badge className={getDifficultyColor(recipe.difficulty)}>
+              {recipe.difficulty}
+            </Badge>
+          </div>
+        )}
+        <div className="absolute top-2 left-2">
+          <Button
+            size="icon"
+            variant={saved ? "default" : "outline"}
+            className={saved ? "bg-primary/90 backdrop-blur-sm" : "bg-background/90 backdrop-blur-sm"}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleFavorite(recipe.id);
+            }}
+            data-testid={`button-save-${recipe.id}`}
+          >
+            <Heart className={`h-4 w-4 ${saved ? "fill-current" : ""}`} />
+          </Button>
         </div>
+      </div>
+      <Link href={`/recipe/${recipe.id}`} className="flex-1 flex flex-col">
         <div className="p-4 flex-1 flex flex-col">
           <h3 className="font-serif text-xl font-semibold mb-2 line-clamp-2">
             {recipe.title}
@@ -71,7 +93,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
             )}
           </div>
         </div>
-      </Card>
-    </Link>
+      </Link>
+    </Card>
   );
 }
