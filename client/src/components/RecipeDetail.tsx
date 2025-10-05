@@ -13,7 +13,9 @@ interface RecipeDetailProps {
 export function RecipeDetail({ recipe }: RecipeDetailProps) {
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
   
-  const getDifficultyColor = (difficulty: string) => {
+  const getDifficultyColor = (difficulty: string | null) => {
+    if (!difficulty) return "";
+    
     switch (difficulty) {
       case "Easy":
         return "bg-chart-2 text-white";
@@ -51,44 +53,63 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
           {recipe.title}
         </h1>
         <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-          <span className="text-lg">{recipe.cuisine}</span>
-          <Badge className={getDifficultyColor(recipe.difficulty)}>
-            {recipe.difficulty}
-          </Badge>
+          {recipe.cuisine && <span className="text-lg">{recipe.cuisine}</span>}
+          {recipe.difficulty && (
+            <Badge className={getDifficultyColor(recipe.difficulty)}>
+              {recipe.difficulty}
+            </Badge>
+          )}
+          {recipe.tags && recipe.tags.length > 0 && (
+            <>
+              {recipe.tags.map((tag, index) => (
+                <Badge key={index} variant="outline">
+                  {tag}
+                </Badge>
+              ))}
+            </>
+          )}
         </div>
       </div>
 
-      <Card className="p-6 mb-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Clock className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <div className="text-sm text-muted-foreground">Prep Time</div>
-              <div className="font-semibold" data-testid="text-prep-time">{recipe.prepTime} min</div>
-            </div>
+      {(recipe.prepTime || recipe.cookTime || recipe.servings) && (
+        <Card className="p-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            {recipe.prepTime && (
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Clock className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground">Prep Time</div>
+                  <div className="font-semibold" data-testid="text-prep-time">{recipe.prepTime}</div>
+                </div>
+              </div>
+            )}
+            {recipe.cookTime && (
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <ChefHat className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground">Cook Time</div>
+                  <div className="font-semibold" data-testid="text-cook-time">{recipe.cookTime}</div>
+                </div>
+              </div>
+            )}
+            {recipe.servings && (
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Users className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <div className="text-sm text-muted-foreground">Servings</div>
+                  <div className="font-semibold" data-testid="text-servings">{recipe.servings}</div>
+                </div>
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <ChefHat className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <div className="text-sm text-muted-foreground">Cook Time</div>
-              <div className="font-semibold" data-testid="text-cook-time">{recipe.cookTime} min</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
-              <Users className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <div className="text-sm text-muted-foreground">Servings</div>
-              <div className="font-semibold" data-testid="text-servings">{recipe.servings}</div>
-            </div>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1">
@@ -124,12 +145,12 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
           <h2 className="font-serif text-2xl font-semibold mb-4">Instructions</h2>
           <Separator className="mb-6" />
           <ol className="space-y-6">
-            {recipe.steps.map((step, index) => (
+            {recipe.instructions.map((instruction, index) => (
               <li key={index} className="flex gap-4" data-testid={`step-${index}`}>
                 <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-semibold">
                   {index + 1}
                 </div>
-                <p className="flex-1 pt-2 leading-relaxed">{step}</p>
+                <p className="flex-1 pt-2 leading-relaxed">{instruction}</p>
               </li>
             ))}
           </ol>

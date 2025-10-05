@@ -9,9 +9,9 @@ interface RecipeCardProps {
 }
 
 export function RecipeCard({ recipe }: RecipeCardProps) {
-  const totalTime = recipe.prepTime + recipe.cookTime;
-  
-  const getDifficultyColor = (difficulty: string) => {
+  const getDifficultyColor = (difficulty: string | null) => {
+    if (!difficulty) return "";
+    
     switch (difficulty) {
       case "Easy":
         return "bg-chart-2 text-white";
@@ -37,26 +37,38 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
             className="w-full h-full object-cover"
             loading="lazy"
           />
-          <div className="absolute top-2 right-2">
-            <Badge className={getDifficultyColor(recipe.difficulty)}>
-              {recipe.difficulty}
-            </Badge>
-          </div>
+          {recipe.difficulty && (
+            <div className="absolute top-2 right-2">
+              <Badge className={getDifficultyColor(recipe.difficulty)}>
+                {recipe.difficulty}
+              </Badge>
+            </div>
+          )}
         </div>
         <div className="p-4 flex-1 flex flex-col">
           <h3 className="font-serif text-xl font-semibold mb-2 line-clamp-2">
             {recipe.title}
           </h3>
-          <p className="text-sm text-muted-foreground mb-3">{recipe.cuisine}</p>
+          {recipe.cuisine && (
+            <p className="text-sm text-muted-foreground mb-3">{recipe.cuisine}</p>
+          )}
           <div className="flex items-center gap-4 text-sm text-muted-foreground mt-auto">
-            <div className="flex items-center gap-1" data-testid={`text-time-${recipe.id}`}>
-              <Clock className="h-4 w-4" />
-              <span>{totalTime} min</span>
-            </div>
-            <div className="flex items-center gap-1" data-testid={`text-servings-${recipe.id}`}>
-              <Users className="h-4 w-4" />
-              <span>{recipe.servings} servings</span>
-            </div>
+            {(recipe.prepTime || recipe.cookTime) && (
+              <div className="flex items-center gap-1" data-testid={`text-time-${recipe.id}`}>
+                <Clock className="h-4 w-4" />
+                <span>
+                  {recipe.prepTime && recipe.cookTime 
+                    ? `${recipe.prepTime} + ${recipe.cookTime}`
+                    : recipe.prepTime || recipe.cookTime}
+                </span>
+              </div>
+            )}
+            {recipe.servings && (
+              <div className="flex items-center gap-1" data-testid={`text-servings-${recipe.id}`}>
+                <Users className="h-4 w-4" />
+                <span>{recipe.servings}</span>
+              </div>
+            )}
           </div>
         </div>
       </Card>
