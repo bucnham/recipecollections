@@ -10,6 +10,8 @@ import Landing from "@/pages/Landing";
 import MyRecipes from "@/pages/MyRecipes";
 import RecipePage from "@/pages/RecipePage";
 import ShoppingList from "@/pages/ShoppingList";
+import MealPlans from "@/pages/MealPlans";
+import MealPlanDetail from "@/pages/MealPlanDetail";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +26,8 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/my-recipes" component={MyRecipes} />
           <Route path="/shopping-list" component={ShoppingList} />
+          <Route path="/meal-plans" component={MealPlans} />
+          <Route path="/meal-plans/:id" component={MealPlanDetail} />
           <Route path="/recipe/:id" component={RecipePage} />
         </>
       )}
