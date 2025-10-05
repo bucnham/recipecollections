@@ -5,6 +5,7 @@ import { Clock, Users, Heart } from "lucide-react";
 import { Link } from "wouter";
 import { Recipe } from "@shared/schema";
 import { useFavorites } from "@/hooks/use-favorites";
+import { useState } from "react";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -13,6 +14,7 @@ interface RecipeCardProps {
 export function RecipeCard({ recipe }: RecipeCardProps) {
   const { toggleFavorite, isFavorite } = useFavorites();
   const saved = isFavorite(recipe.id);
+  const [imageError, setImageError] = useState(false);
   
   const getDifficultyColor = (difficulty: string | null) => {
     if (!difficulty) return "";
@@ -36,12 +38,22 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
     >
       <div className="relative aspect-[4/3] overflow-hidden">
         <Link href={`/recipe/${recipe.id}`}>
-          <img
-            src={recipe.image}
-            alt={`${recipe.title} - finished dish`}
-            className="w-full h-full object-cover cursor-pointer"
-            loading="lazy"
-          />
+          {imageError ? (
+            <div className="w-full h-full bg-muted flex items-center justify-center cursor-pointer">
+              <div className="text-center p-4">
+                <div className="text-4xl mb-2">🍽️</div>
+                <p className="text-sm text-muted-foreground">{recipe.title}</p>
+              </div>
+            </div>
+          ) : (
+            <img
+              src={recipe.image}
+              alt={`${recipe.title} - finished dish`}
+              className="w-full h-full object-cover cursor-pointer"
+              loading="lazy"
+              onError={() => setImageError(true)}
+            />
+          )}
         </Link>
         {recipe.difficulty && (
           <div className="absolute top-2 right-2">

@@ -14,6 +14,7 @@ interface RecipeDetailProps {
 
 export function RecipeDetail({ recipe }: RecipeDetailProps) {
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
+  const [imageError, setImageError] = useState(false);
   const { toggleFavorite, isFavorite } = useFavorites();
   const saved = isFavorite(recipe.id);
   
@@ -45,11 +46,21 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <img
-          src={recipe.image}
-          alt={`${recipe.title} - finished dish`}
-          className="w-full max-h-96 object-cover rounded-xl"
-        />
+        {imageError ? (
+          <div className="w-full h-96 bg-muted flex items-center justify-center rounded-xl">
+            <div className="text-center p-8">
+              <div className="text-6xl mb-4">🍽️</div>
+              <p className="text-xl text-muted-foreground">{recipe.title}</p>
+            </div>
+          </div>
+        ) : (
+          <img
+            src={recipe.image}
+            alt={`${recipe.title} - finished dish`}
+            className="w-full max-h-96 object-cover rounded-xl"
+            onError={() => setImageError(true)}
+          />
+        )}
       </div>
 
       <div className="mb-6">
