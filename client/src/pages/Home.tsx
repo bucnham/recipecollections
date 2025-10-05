@@ -6,6 +6,9 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { Recipe } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { Heart } from "lucide-react";
+import { useFavorites } from "@/hooks/use-favorites";
 
 interface RecipesResponse {
   recipes: Recipe[];
@@ -16,6 +19,7 @@ interface RecipesResponse {
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
+  const { favorites } = useFavorites();
   const limit = 100;
 
   const {
@@ -58,7 +62,20 @@ export default function Home() {
             <h1 className="font-serif text-2xl md:text-3xl font-bold">
               Recipe Collection
             </h1>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <Link href="/my-recipes">
+                <Button variant="outline" className="gap-2" data-testid="button-my-recipes">
+                  <Heart className="h-4 w-4" />
+                  <span className="hidden sm:inline">My Recipes</span>
+                  {favorites.length > 0 && (
+                    <span className="ml-1 px-2 py-0.5 text-xs bg-primary text-primary-foreground rounded-full">
+                      {favorites.length}
+                    </span>
+                  )}
+                </Button>
+              </Link>
+              <ThemeToggle />
+            </div>
           </div>
           <div className="flex items-center gap-4">
             <SearchBar value={searchQuery} onChange={setSearchQuery} />
