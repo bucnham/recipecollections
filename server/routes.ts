@@ -158,6 +158,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Meal plan routes
+  // Get all meal plans with optional category filter
+  app.get("/api/meal-plans", async (req, res) => {
+    try {
+      const category = req.query.category as string | undefined;
+      const plans = await storage.getAllMealPlans(category);
+      res.json(plans);
+    } catch (error) {
+      console.error("Error fetching meal plans:", error);
+      res.status(500).json({ error: "Failed to fetch meal plans" });
+    }
+  });
+
+  // Get a single meal plan with all entries and recipes
+  app.get("/api/meal-plans/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid meal plan ID" });
+      }
+
+      const plan = await storage.getMealPlanWithEntries(id);
+      if (!plan) {
+        return res.status(404).json({ error: "Meal plan not found" });
+      }
+
+      res.json(plan);
+    } catch (error) {
+      console.error("Error fetching meal plan:", error);
+      res.status(500).json({ error: "Failed to fetch meal plan" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
