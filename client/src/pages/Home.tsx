@@ -7,8 +7,9 @@ import { Recipe } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Heart } from "lucide-react";
+import { Heart, LogOut } from "lucide-react";
 import { useFavorites } from "@/hooks/use-favorites";
+import { useAuth } from "@/hooks/useAuth";
 
 interface RecipesResponse {
   recipes: Recipe[];
@@ -20,6 +21,7 @@ interface RecipesResponse {
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const { favorites } = useFavorites();
+  const { user } = useAuth();
   const limit = 100;
 
   const {
@@ -59,9 +61,16 @@ export default function Home() {
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between gap-4 mb-4">
-            <h1 className="font-serif text-2xl md:text-3xl font-bold">
-              Recipe Collection
-            </h1>
+            <div>
+              <h1 className="font-serif text-2xl md:text-3xl font-bold">
+                Recipe Collection
+              </h1>
+              {user && (
+                <p className="text-sm text-muted-foreground mt-1" data-testid="text-user-greeting">
+                  Welcome back, {user.firstName || user.email || 'Chef'}!
+                </p>
+              )}
+            </div>
             <div className="flex items-center gap-2">
               <Link href="/my-recipes">
                 <Button variant="outline" className="gap-2" data-testid="button-my-recipes">
@@ -74,6 +83,12 @@ export default function Home() {
                   )}
                 </Button>
               </Link>
+              <Button variant="ghost" asChild data-testid="button-logout">
+                <a href="/api/logout" className="gap-2">
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Log Out</span>
+                </a>
+              </Button>
               <ThemeToggle />
             </div>
           </div>

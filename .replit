@@ -23,7 +23,7 @@ localPort = 42555
 externalPort = 3000
 
 [[ports]]
-localPort = 43437
+localPort = 43507
 externalPort = 3003
 
 [[ports]]
@@ -53,3 +53,6 @@ author = "agent"
 task = "shell.exec"
 args = "npm run dev"
 waitForPort = 5000
+
+[agent]
+integrations = ["javascript_log_in_with_replit:1.0.0"]
