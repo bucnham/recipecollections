@@ -1,7 +1,7 @@
 // Replit Auth integration - see blueprint:javascript_log_in_with_replit
-import { users, recipes, type User, type UpsertUser, type Recipe, type InsertRecipe } from "@shared/schema";
+import { users, recipes, shoppingList, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem } from "@shared/schema";
 import { db } from "./db";
-import { eq, or, ilike, sql } from "drizzle-orm";
+import { eq, or, ilike, sql, and } from "drizzle-orm";
 
 export interface IStorage {
   // User operations - Replit Auth
@@ -14,6 +14,13 @@ export interface IStorage {
   getRecipe(id: number): Promise<Recipe | undefined>;
   createRecipe(recipe: InsertRecipe): Promise<Recipe>;
   createRecipes(recipes: InsertRecipe[]): Promise<Recipe[]>;
+  
+  // Shopping list methods
+  addToShoppingList(userId: string, recipeId: number): Promise<ShoppingListItem>;
+  removeFromShoppingList(userId: string, recipeId: number): Promise<void>;
+  getShoppingListRecipes(userId: string): Promise<Recipe[]>;
+  isInShoppingList(userId: string, recipeId: number): Promise<boolean>;
+  clearShoppingList(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -122,6 +129,59 @@ export class DatabaseStorage implements IStorage {
       .values(recipeList)
       .returning();
     return newRecipes;
+  }
+
+  // Shopping list methods
+  async addToShoppingList(userId: string, recipeId: number): Promise<ShoppingListItem> {
+    const [item] = await db
+      .insert(shoppingList)
+      .values({ userId, recipeId })
+      .onConflictDoNothing()
+      .returning();
+    return item;
+  }
+
+  async removeFromShoppingList(userId: string, recipeId: number): Promise<void> {
+    await db
+      .delete(shoppingList)
+      .where(
+        and(
+          eq(shoppingList.userId, userId),
+          eq(shoppingList.recipeId, recipeId)
+        )
+      );
+  }
+
+  async getShoppingListRecipes(userId: string): Promise<Recipe[]> {
+    const items = await db
+      .select({
+        recipe: recipes,
+      })
+      .from(shoppingList)
+      .innerJoin(recipes, eq(shoppingList.recipeId, recipes.id))
+      .where(eq(shoppingList.userId, userId));
+    
+    return items.map(item => item.recipe);
+  }
+
+  async isInShoppingList(userId: string, recipeId: number): Promise<boolean> {
+    const [item] = await db
+      .select()
+      .from(shoppingList)
+      .where(
+        and(
+          eq(shoppingList.userId, userId),
+          eq(shoppingList.recipeId, recipeId)
+        )
+      )
+      .limit(1);
+    return !!item;
+  }
+
+  async clearShoppingList(userId: string): Promise<void> {
+    await db
+      .delete(shoppingList)
+      .where(eq(shoppingList.userId, userId));
   }
 }
 
