@@ -3,10 +3,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Clock, Users, ChefHat, Heart } from "lucide-react";
+import { Clock, Users, ChefHat, Heart, ShoppingCart } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
 import { useFavorites } from "@/hooks/use-favorites";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface RecipeDetailProps {
   recipe: Recipe;
@@ -17,6 +20,46 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
   const [imageError, setImageError] = useState(false);
   const { toggleFavorite, isFavorite } = useFavorites();
   const saved = isFavorite(recipe.id);
+  const { toast } = useToast();
+
+  const { data: shoppingListCheck } = useQuery<{ isInList: boolean }>({
+    queryKey: ["/api/shopping-list", recipe.id, "check"],
+    queryFn: async () => {
+      const response = await fetch(`/api/shopping-list/${recipe.id}/check`);
+      if (!response.ok) return { isInList: false };
+      return response.json();
+    },
+  });
+
+  const addToShoppingListMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", `/api/shopping-list/${recipe.id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list", recipe.id, "check"] });
+      toast({
+        title: "Added to shopping list",
+        description: `${recipe.title} has been added to your shopping list.`,
+      });
+    },
+  });
+
+  const removeFromShoppingListMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/shopping-list/${recipe.id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/shopping-list", recipe.id, "check"] });
+      toast({
+        title: "Removed from shopping list",
+        description: `${recipe.title} has been removed from your shopping list.`,
+      });
+    },
+  });
+
+  const inShoppingList = shoppingListCheck?.isInList || false;
   
   const getDifficultyColor = (difficulty: string | null) => {
     if (!difficulty) return "";
@@ -68,16 +111,35 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
           <h1 className="font-serif text-3xl md:text-4xl font-bold" data-testid="text-recipe-title">
             {recipe.title}
           </h1>
-          <Button
-            size="lg"
-            variant={saved ? "default" : "outline"}
-            onClick={() => toggleFavorite(recipe.id)}
-            data-testid="button-save-recipe"
-            className="gap-2"
-          >
-            <Heart className={`h-5 w-5 ${saved ? "fill-current" : ""}`} />
-            {saved ? "Saved" : "Save Recipe"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="lg"
+              variant={inShoppingList ? "default" : "outline"}
+              onClick={() => {
+                if (inShoppingList) {
+                  removeFromShoppingListMutation.mutate();
+                } else {
+                  addToShoppingListMutation.mutate();
+                }
+              }}
+              disabled={addToShoppingListMutation.isPending || removeFromShoppingListMutation.isPending}
+              data-testid="button-shopping-list"
+              className="gap-2"
+            >
+              <ShoppingCart className={`h-5 w-5 ${inShoppingList ? "fill-current" : ""}`} />
+              {inShoppingList ? "In Shopping List" : "Add to Shopping List"}
+            </Button>
+            <Button
+              size="lg"
+              variant={saved ? "default" : "outline"}
+              onClick={() => toggleFavorite(recipe.id)}
+              data-testid="button-save-recipe"
+              className="gap-2"
+            >
+              <Heart className={`h-5 w-5 ${saved ? "fill-current" : ""}`} />
+              {saved ? "Saved" : "Save Recipe"}
+            </Button>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
           {recipe.cuisine && <span className="text-lg">{recipe.cuisine}</span>}
