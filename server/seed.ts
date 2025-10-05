@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { recipes } from "@shared/schema";
+import { recipes, mealPlans, mealPlanEntries } from "@shared/schema";
 
 interface DummyJSONRecipe {
   id: number;
@@ -177,6 +177,96 @@ async function generateSyntheticRecipes(count: number) {
   console.log(`Finished generating ${count} synthetic recipes with amounts`);
 }
 
+async function seedMealPlans() {
+  console.log('Seeding meal plans...');
+  
+  // Check if meal plans already exist
+  const existingPlans = await db.select().from(mealPlans).limit(1);
+  if (existingPlans.length > 0) {
+    console.log('Meal plans already exist. Skipping.');
+    return;
+  }
+
+  // Get some recipes to use in meal plans
+  const allRecipes = await db.select().from(recipes).limit(50);
+  if (allRecipes.length < 21) {
+    console.log('Not enough recipes to create meal plans. Need at least 21 recipes.');
+    return;
+  }
+
+  const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  const mealTypes = ["breakfast", "lunch", "dinner"];
+
+  // Create Beginner meal plan
+  const [beginnerPlan] = await db.insert(mealPlans).values({
+    name: "Beginner's Week",
+    description: "Simple, easy-to-follow recipes perfect for cooking novices. Each meal uses basic ingredients and straightforward techniques.",
+    category: "beginner",
+    heroImage: "https://picsum.photos/seed/beginner/400/300",
+  }).returning();
+
+  let recipeIndex = 0;
+  for (let dayIdx = 0; dayIdx < days.length; dayIdx++) {
+    for (let mealIdx = 0; mealIdx < mealTypes.length; mealIdx++) {
+      await db.insert(mealPlanEntries).values({
+        planId: beginnerPlan.id,
+        day: days[dayIdx] as any,
+        mealType: mealTypes[mealIdx] as any,
+        recipeId: allRecipes[recipeIndex % allRecipes.length].id,
+        position: 0,
+      });
+      recipeIndex++;
+    }
+  }
+  console.log('Created Beginner meal plan');
+
+  // Create Vegetarian meal plan
+  const [vegetarianPlan] = await db.insert(mealPlans).values({
+    name: "Vegetarian Delight",
+    description: "A plant-based week of delicious meals. Packed with nutrients and flavor, no meat required.",
+    category: "vegetarian",
+    heroImage: "https://picsum.photos/seed/vegetarian/400/300",
+  }).returning();
+
+  for (let dayIdx = 0; dayIdx < days.length; dayIdx++) {
+    for (let mealIdx = 0; mealIdx < mealTypes.length; mealIdx++) {
+      await db.insert(mealPlanEntries).values({
+        planId: vegetarianPlan.id,
+        day: days[dayIdx] as any,
+        mealType: mealTypes[mealIdx] as any,
+        recipeId: allRecipes[recipeIndex % allRecipes.length].id,
+        position: 0,
+      });
+      recipeIndex++;
+    }
+  }
+  console.log('Created Vegetarian meal plan');
+
+  // Create Family meal plan
+  const [familyPlan] = await db.insert(mealPlans).values({
+    name: "Family Favorites",
+    description: "Crowd-pleasing recipes the whole family will love. Kid-friendly options with generous portions.",
+    category: "family",
+    heroImage: "https://picsum.photos/seed/family/400/300",
+  }).returning();
+
+  for (let dayIdx = 0; dayIdx < days.length; dayIdx++) {
+    for (let mealIdx = 0; mealIdx < mealTypes.length; mealIdx++) {
+      await db.insert(mealPlanEntries).values({
+        planId: familyPlan.id,
+        day: days[dayIdx] as any,
+        mealType: mealTypes[mealIdx] as any,
+        recipeId: allRecipes[recipeIndex % allRecipes.length].id,
+        position: 0,
+      });
+      recipeIndex++;
+    }
+  }
+  console.log('Created Family meal plan');
+
+  console.log('Meal plans seeding completed!');
+}
+
 async function main() {
   try {
     console.log('Starting database seeding...');
@@ -199,6 +289,9 @@ async function main() {
     
     const totalRecipes = await db.select().from(recipes);
     console.log(`Database seeding completed! Total recipes: ${totalRecipes.length}`);
+    
+    // Seed meal plans
+    await seedMealPlans();
   } catch (error) {
     console.error('Error seeding database:', error);
     process.exit(1);
