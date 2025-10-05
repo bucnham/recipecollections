@@ -79,6 +79,85 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Shopping list routes
+  // Get all recipes in user's shopping list
+  app.get("/api/shopping-list", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recipes = await storage.getShoppingListRecipes(userId);
+      res.json(recipes);
+    } catch (error) {
+      console.error("Error fetching shopping list:", error);
+      res.status(500).json({ error: "Failed to fetch shopping list" });
+    }
+  });
+
+  // Add a recipe to shopping list
+  app.post("/api/shopping-list/:recipeId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recipeId = parseInt(req.params.recipeId);
+      
+      if (isNaN(recipeId)) {
+        return res.status(400).json({ error: "Invalid recipe ID" });
+      }
+
+      const item = await storage.addToShoppingList(userId, recipeId);
+      res.status(201).json(item);
+    } catch (error) {
+      console.error("Error adding to shopping list:", error);
+      res.status(500).json({ error: "Failed to add to shopping list" });
+    }
+  });
+
+  // Remove a recipe from shopping list
+  app.delete("/api/shopping-list/:recipeId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recipeId = parseInt(req.params.recipeId);
+      
+      if (isNaN(recipeId)) {
+        return res.status(400).json({ error: "Invalid recipe ID" });
+      }
+
+      await storage.removeFromShoppingList(userId, recipeId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing from shopping list:", error);
+      res.status(500).json({ error: "Failed to remove from shopping list" });
+    }
+  });
+
+  // Check if recipe is in shopping list
+  app.get("/api/shopping-list/:recipeId/check", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recipeId = parseInt(req.params.recipeId);
+      
+      if (isNaN(recipeId)) {
+        return res.status(400).json({ error: "Invalid recipe ID" });
+      }
+
+      const isInList = await storage.isInShoppingList(userId, recipeId);
+      res.json({ isInList });
+    } catch (error) {
+      console.error("Error checking shopping list:", error);
+      res.status(500).json({ error: "Failed to check shopping list" });
+    }
+  });
+
+  // Clear shopping list
+  app.delete("/api/shopping-list", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await storage.clearShoppingList(userId);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error clearing shopping list:", error);
+      res.status(500).json({ error: "Failed to clear shopping list" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
