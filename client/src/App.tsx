@@ -9,6 +9,7 @@ import Home from "@/pages/Home";
 import Landing from "@/pages/Landing";
 import MyRecipes from "@/pages/MyRecipes";
 import RecipePage from "@/pages/RecipePage";
+import ShoppingList from "@/pages/ShoppingList";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/my-recipes" component={MyRecipes} />
+          <Route path="/shopping-list" component={ShoppingList} />
           <Route path="/recipe/:id" component={RecipePage} />
         </>
       )}
