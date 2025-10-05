@@ -1,28 +1,54 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { RecipeCard } from "@/components/RecipeCard";
 import { SearchBar } from "@/components/SearchBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Recipe } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+
+interface RecipesResponse {
+  recipes: Recipe[];
+  total: number;
+  limit: number;
+  offset: number;
+}
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
+  const limit = 100;
 
-  const { data: recipes = [], isLoading } = useQuery<Recipe[]>({
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+  } = useInfiniteQuery<RecipesResponse>({
     queryKey: ["/api/recipes", searchQuery],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
       const params = new URLSearchParams();
       if (searchQuery) {
         params.append("search", searchQuery);
       }
+      params.append("limit", limit.toString());
+      params.append("offset", (pageParam as number).toString());
+      
       const response = await fetch(`/api/recipes?${params.toString()}`);
       if (!response.ok) {
         throw new Error("Failed to fetch recipes");
       }
       return response.json();
     },
+    getNextPageParam: (lastPage) => {
+      const nextOffset = lastPage.offset + lastPage.limit;
+      return nextOffset < lastPage.total ? nextOffset : undefined;
+    },
+    initialPageParam: 0,
   });
+
+  const recipes = data?.pages.flatMap(page => page.recipes) || [];
+  const total = data?.pages[0]?.total || 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,7 +70,7 @@ export default function Home() {
         {!isLoading && (
           <div className="mb-6">
             <p className="text-muted-foreground">
-              {recipes.length} {recipes.length === 1 ? 'recipe' : 'recipes'} found
+              Showing {recipes.length} of {total} {total === 1 ? 'recipe' : 'recipes'}
             </p>
           </div>
         )}
@@ -67,7 +93,7 @@ export default function Home() {
               ))}
             </div>
 
-            {recipes.length === 0 && (
+            {recipes.length === 0 && !isLoading && (
               <div className="text-center py-12">
                 <p className="text-lg text-muted-foreground">
                   No recipes found matching "{searchQuery}"
@@ -75,6 +101,19 @@ export default function Home() {
                 <p className="text-sm text-muted-foreground mt-2">
                   Try searching for something else
                 </p>
+              </div>
+            )}
+
+            {hasNextPage && (
+              <div className="flex justify-center mt-12">
+                <Button 
+                  onClick={() => fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  size="lg"
+                  data-testid="button-load-more"
+                >
+                  {isFetchingNextPage ? "Loading..." : `Load More Recipes (${total - recipes.length} remaining)`}
+                </Button>
               </div>
             )}
           </>

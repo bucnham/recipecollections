@@ -9,7 +9,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   
   // Recipe methods
-  getAllRecipes(search?: string, tags?: string[]): Promise<Recipe[]>;
+  getAllRecipes(search?: string, tags?: string[], limit?: number, offset?: number): Promise<Recipe[]>;
+  getRecipeCount(search?: string, tags?: string[]): Promise<number>;
   getRecipe(id: number): Promise<Recipe | undefined>;
   createRecipe(recipe: InsertRecipe): Promise<Recipe>;
   createRecipes(recipes: InsertRecipe[]): Promise<Recipe[]>;
@@ -36,7 +37,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Recipe methods
-  async getAllRecipes(search?: string, tags?: string[]): Promise<Recipe[]> {
+  async getAllRecipes(search?: string, tags?: string[], limit: number = 100, offset: number = 0): Promise<Recipe[]> {
     const conditions = [];
     
     if (search) {
@@ -58,10 +59,44 @@ export class DatabaseStorage implements IStorage {
     }
     
     if (conditions.length > 0) {
-      return await db.select().from(recipes).where(sql`${sql.join(conditions, sql` AND `)}`);
+      return await db.select().from(recipes)
+        .where(sql`${sql.join(conditions, sql` AND `)}`)
+        .limit(limit)
+        .offset(offset);
     }
     
-    return await db.select().from(recipes);
+    return await db.select().from(recipes).limit(limit).offset(offset);
+  }
+
+  async getRecipeCount(search?: string, tags?: string[]): Promise<number> {
+    const conditions = [];
+    
+    if (search) {
+      conditions.push(
+        or(
+          ilike(recipes.title, `%${search}%`),
+          sql`EXISTS (
+            SELECT 1 FROM unnest(${recipes.ingredients}) AS ingredient
+            WHERE ingredient ILIKE ${`%${search}%`}
+          )`
+        )
+      );
+    }
+    
+    if (tags && tags.length > 0) {
+      conditions.push(
+        sql`${recipes.tags} && ARRAY[${sql.join(tags.map(tag => sql`${tag}`), sql`, `)}]::text[]`
+      );
+    }
+    
+    let query = db.select({ count: sql<number>`count(*)::int` }).from(recipes);
+    
+    if (conditions.length > 0) {
+      query = query.where(sql`${sql.join(conditions, sql` AND `)}`);
+    }
+    
+    const result = await query;
+    return result[0]?.count || 0;
   }
 
   async getRecipe(id: number): Promise<Recipe | undefined> {

@@ -11,9 +11,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const tags = req.query.tags 
         ? (Array.isArray(req.query.tags) ? req.query.tags : [req.query.tags]) as string[]
         : undefined;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
+      const offset = req.query.offset ? parseInt(req.query.offset as string) : 0;
       
-      const recipes = await storage.getAllRecipes(search, tags);
-      res.json(recipes);
+      const [recipes, total] = await Promise.all([
+        storage.getAllRecipes(search, tags, limit, offset),
+        storage.getRecipeCount(search, tags)
+      ]);
+      
+      res.json({ recipes, total, limit, offset });
     } catch (error) {
       console.error("Error fetching recipes:", error);
       res.status(500).json({ error: "Failed to fetch recipes" });
