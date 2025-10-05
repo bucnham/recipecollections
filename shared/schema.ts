@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   index,
+  integer,
   jsonb,
   pgTable,
   serial,
@@ -57,3 +58,19 @@ export const insertRecipeSchema = createInsertSchema(recipes).omit({ id: true })
 
 export type Recipe = typeof recipes.$inferSelect;
 export type InsertRecipe = z.infer<typeof insertRecipeSchema>;
+
+// Shopping list table - tracks which recipes users have added to their shopping list
+export const shoppingList = pgTable("shopping_list", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  recipeId: integer("recipe_id").notNull().references(() => recipes.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertShoppingListSchema = createInsertSchema(shoppingList).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export type ShoppingListItem = typeof shoppingList.$inferSelect;
+export type InsertShoppingListItem = z.infer<typeof insertShoppingListSchema>;
