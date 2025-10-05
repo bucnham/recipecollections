@@ -36,6 +36,12 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
 - Updated schema with recipe model including all required fields
 - Implemented search functionality by title and ingredients
 - Updated all frontend components to use database via API
+- **Added Replit Auth for user authentication:**
+  - Users can sign up and log in using Google, GitHub, email/password, and more
+  - Landing page for non-authenticated users
+  - Personalized home page for authenticated users
+  - Session management with PostgreSQL storage
+  - User data persisted in database
 
 ## Data Structure
 ```typescript
