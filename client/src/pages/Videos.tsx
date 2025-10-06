@@ -51,7 +51,7 @@ function YouTubeEmbed({ youtubeId, title, isLocked }: { youtubeId: string; title
 export default function Videos() {
   const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const isPremium = user?.isPremium ?? false;
+  const isPremium = Boolean(user?.isPremium);
 
   const { data: videos = [], isLoading } = useQuery<Video[]>({
     queryKey: ["/api/videos", selectedCategory === "all" ? undefined : selectedCategory],
