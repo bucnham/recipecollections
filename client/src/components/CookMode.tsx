@@ -2,7 +2,7 @@ import { Recipe } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 
 interface CookModeProps {
@@ -12,37 +12,84 @@ interface CookModeProps {
 
 export function CookMode({ recipe, onClose }: CookModeProps) {
   const [currentStep, setCurrentStep] = useState(0);
-  const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const isActiveRef = useRef(true);
+  const isRequestingLockRef = useRef(false);
+  const releaseHandlerRef = useRef<(() => void) | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     const requestWakeLock = async () => {
-      if ("wakeLock" in navigator) {
+      if ("wakeLock" in navigator && !isRequestingLockRef.current && isActiveRef.current) {
+        isRequestingLockRef.current = true;
         try {
           const lock = await navigator.wakeLock.request("screen");
-          setWakeLock(lock);
+          
+          if (!isActiveRef.current) {
+            lock.release();
+            isRequestingLockRef.current = false;
+            return;
+          }
+          
+          wakeLockRef.current = lock;
+          
           toast({
             title: "Cook Mode activated",
             description: "Screen will stay awake while you cook.",
           });
+
+          const handleRelease = () => {
+            console.log("Wake lock released");
+            wakeLockRef.current = null;
+            releaseHandlerRef.current = null;
+            
+            if (isActiveRef.current && document.visibilityState === "visible") {
+              requestWakeLock();
+            }
+          };
+
+          releaseHandlerRef.current = handleRelease;
+          lock.addEventListener("release", handleRelease);
         } catch (err) {
           console.error("Failed to activate screen wake lock:", err);
+        } finally {
+          isRequestingLockRef.current = false;
         }
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (isActiveRef.current && document.visibilityState === "visible" && wakeLockRef.current === null) {
+        requestWakeLock();
+      }
+    };
+
     requestWakeLock();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
-      if (wakeLock) {
-        wakeLock.release();
+      isActiveRef.current = false;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (wakeLockRef.current) {
+        if (releaseHandlerRef.current) {
+          wakeLockRef.current.removeEventListener("release", releaseHandlerRef.current);
+          releaseHandlerRef.current = null;
+        }
+        wakeLockRef.current.release();
+        wakeLockRef.current = null;
       }
     };
   }, []);
 
   const handleClose = () => {
-    if (wakeLock) {
-      wakeLock.release();
+    isActiveRef.current = false;
+    if (wakeLockRef.current) {
+      if (releaseHandlerRef.current) {
+        wakeLockRef.current.removeEventListener("release", releaseHandlerRef.current);
+        releaseHandlerRef.current = null;
+      }
+      wakeLockRef.current.release();
+      wakeLockRef.current = null;
     }
     onClose();
   };
