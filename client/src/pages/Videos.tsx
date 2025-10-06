@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Target } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Clock, Target, Lock, Crown } from "lucide-react";
 import type { Video } from "@shared/schema";
 
 const categoryLabels: Record<string, string> = {
@@ -22,7 +24,7 @@ const categoryDescriptions: Record<string, string> = {
   sauce_making: "Classic sauce techniques to elevate your dishes",
 };
 
-function YouTubeEmbed({ youtubeId, title }: { youtubeId: string; title: string }) {
+function YouTubeEmbed({ youtubeId, title, isLocked }: { youtubeId: string; title: string; isLocked: boolean }) {
   return (
     <div className="relative w-full overflow-hidden rounded-t-md" style={{ paddingBottom: "56.25%" }}>
       <iframe
@@ -31,15 +33,25 @@ function YouTubeEmbed({ youtubeId, title }: { youtubeId: string; title: string }
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
         loading="lazy"
-        className="absolute top-0 left-0 w-full h-full border-0"
+        className={`absolute top-0 left-0 w-full h-full border-0 ${isLocked ? 'blur-sm' : ''}`}
         data-testid={`video-iframe-${youtubeId}`}
       />
+      {isLocked && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="text-center space-y-2">
+            <Lock className="h-12 w-12 text-white mx-auto" />
+            <p className="text-white font-semibold text-sm">Premium Feature</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Videos() {
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const isPremium = user?.isPremium ?? false;
 
   const { data: videos = [], isLoading } = useQuery<Video[]>({
     queryKey: ["/api/videos", selectedCategory === "all" ? undefined : selectedCategory],
@@ -70,13 +82,29 @@ export default function Videos() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <div className="mb-8">
-        <h1 className="text-4xl font-playfair font-bold mb-3" data-testid="text-page-title">
-          Cooking Tutorials
-        </h1>
+        <div className="flex items-center gap-3 mb-3">
+          <h1 className="text-4xl font-playfair font-bold" data-testid="text-page-title">
+            Advanced Cooking Classes
+          </h1>
+          <Badge variant="default" className="flex items-center gap-1 px-3 py-1" data-testid="badge-premium">
+            <Crown className="h-4 w-4" />
+            PREMIUM
+          </Badge>
+        </div>
         <p className="text-muted-foreground text-lg">
-          Master essential cooking skills with our curated video tutorials
+          Step-by-step video tutorials taught by professional chefs
         </p>
       </div>
+
+      {!isPremium && (
+        <Alert className="mb-6 border-primary bg-primary/10" data-testid="alert-premium-upgrade">
+          <Lock className="h-4 w-4 text-primary" />
+          <AlertTitle>Premium Feature Required</AlertTitle>
+          <AlertDescription>
+            Upgrade to premium to unlock access to all advanced cooking classes taught by professional chefs. Learn knife skills, cooking techniques, and more.
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="flex flex-wrap gap-2 mb-8">
         <Button
@@ -117,7 +145,7 @@ export default function Videos() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {categoryVideos.map((video) => (
                     <Card key={video.id} className="overflow-hidden" data-testid={`card-video-${video.id}`}>
-                      <YouTubeEmbed youtubeId={video.youtubeId} title={video.title} />
+                      <YouTubeEmbed youtubeId={video.youtubeId} title={video.title} isLocked={!isPremium} />
                       <CardContent className="p-4">
                         <h3 className="font-semibold text-lg mb-2 line-clamp-2" data-testid={`text-video-title-${video.id}`}>
                           {video.title}
@@ -167,7 +195,7 @@ export default function Videos() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredVideos.map((video) => (
                 <Card key={video.id} className="overflow-hidden" data-testid={`card-video-${video.id}`}>
-                  <YouTubeEmbed youtubeId={video.youtubeId} title={video.title} />
+                  <YouTubeEmbed youtubeId={video.youtubeId} title={video.title} isLocked={!isPremium} />
                   <CardContent className="p-4">
                     <h3 className="font-semibold text-lg mb-2 line-clamp-2" data-testid={`text-video-title-${video.id}`}>
                       {video.title}
