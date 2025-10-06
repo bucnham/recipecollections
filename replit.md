@@ -35,7 +35,7 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
   - Shopping List (`/shopping-list`) - View shopping list with combined ingredients
   - My Recipes (`/my-recipes`) - View saved favorite recipes
 
-## Recent Changes (October 5, 2025)
+## Recent Changes (October 6, 2025)
 - Migrated from in-memory storage to PostgreSQL database
 - Seeded database with 17,050 recipes:
   - 50 high-quality recipes from DummyJSON API
@@ -56,6 +56,21 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
   - Header badge showing count of recipes in shopping list
   - Add/remove individual recipes or clear all at once
   - Real-time updates across all pages without page reloads
+- **Added Meal Plans feature:**
+  - Pre-made weekly meal plans organized by category (beginner, vegetarian, family)
+  - Weekly grid view showing all 21 meals (7 days × 3 meal types)
+  - Category filtering on meal plans list page
+  - Database schema with meal_plans and meal_plan_entries tables
+  - 3 seeded meal plans with 63 total entries
+- **Added Cook Mode:**
+  - Full-screen step-by-step recipe view for easy cooking
+  - Large, easy-to-read text for instructions
+  - Next/Previous navigation between steps
+  - Progress indicators showing current step
+  - Quick jump to any step by clicking progress dots
+  - Ingredients list always visible below instructions
+  - Screen Wake Lock API prevents device screen from sleeping
+  - Automatically releases wake lock on exit or unmount
 
 ## Data Structure
 ```typescript
