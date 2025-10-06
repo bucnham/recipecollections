@@ -138,3 +138,32 @@ export const insertMealPlanEntrySchema = createInsertSchema(mealPlanEntries).omi
 
 export type MealPlanEntry = typeof mealPlanEntries.$inferSelect;
 export type InsertMealPlanEntry = z.infer<typeof insertMealPlanEntrySchema>;
+
+// Video category enum
+export const videoCategoryEnum = pgEnum("video_category", [
+  "knife_skills",
+  "cooking_basics",
+  "prep_techniques",
+  "baking_basics",
+  "sauce_making"
+]);
+
+// Videos table - cooking tutorial videos
+export const videos = pgTable("videos", {
+  id: serial("id").primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description").notNull(),
+  youtubeId: varchar("youtube_id", { length: 20 }).notNull(),
+  category: videoCategoryEnum("category").notNull(),
+  duration: varchar("duration", { length: 20 }),
+  difficulty: varchar("difficulty", { length: 20 }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertVideoSchema = createInsertSchema(videos).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export type Video = typeof videos.$inferSelect;
+export type InsertVideo = z.infer<typeof insertVideoSchema>;

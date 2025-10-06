@@ -1,5 +1,5 @@
 // Replit Auth integration - see blueprint:javascript_log_in_with_replit
-import { users, recipes, shoppingList, mealPlans, mealPlanEntries, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem, type MealPlan, type InsertMealPlan, type MealPlanEntry, type InsertMealPlanEntry } from "@shared/schema";
+import { users, recipes, shoppingList, mealPlans, mealPlanEntries, videos, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem, type MealPlan, type InsertMealPlan, type MealPlanEntry, type InsertMealPlanEntry, type Video, type InsertVideo } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, sql, and } from "drizzle-orm";
 
@@ -28,6 +28,12 @@ export interface IStorage {
   getMealPlanWithEntries(id: number): Promise<(MealPlan & { entries: (MealPlanEntry & { recipe: Recipe })[] }) | undefined>;
   createMealPlan(plan: InsertMealPlan): Promise<MealPlan>;
   createMealPlanEntry(entry: InsertMealPlanEntry): Promise<MealPlanEntry>;
+  
+  // Video methods
+  getAllVideos(category?: string): Promise<Video[]>;
+  getVideo(id: number): Promise<Video | undefined>;
+  createVideo(video: InsertVideo): Promise<Video>;
+  createVideos(videoList: InsertVideo[]): Promise<Video[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -247,6 +253,43 @@ export class DatabaseStorage implements IStorage {
       .values(entry)
       .returning();
     return newEntry;
+  }
+
+  // Video methods
+  async getAllVideos(category?: string): Promise<Video[]> {
+    if (category) {
+      return await db
+        .select()
+        .from(videos)
+        .where(eq(videos.category, category as any));
+    }
+    return await db.select().from(videos);
+  }
+
+  async getVideo(id: number): Promise<Video | undefined> {
+    const [video] = await db
+      .select()
+      .from(videos)
+      .where(eq(videos.id, id));
+    return video || undefined;
+  }
+
+  async createVideo(video: InsertVideo): Promise<Video> {
+    const [newVideo] = await db
+      .insert(videos)
+      .values(video)
+      .returning();
+    return newVideo;
+  }
+
+  async createVideos(videoList: InsertVideo[]): Promise<Video[]> {
+    if (videoList.length === 0) return [];
+    
+    const newVideos = await db
+      .insert(videos)
+      .values(videoList)
+      .returning();
+    return newVideos;
   }
 }
 
