@@ -115,13 +115,14 @@ export class DatabaseStorage implements IStorage {
       );
     }
     
-    let query = db.select({ count: sql<number>`count(*)::int` }).from(recipes);
-    
     if (conditions.length > 0) {
-      query = query.where(sql`${sql.join(conditions, sql` AND `)}`);
+      const result = await db.select({ count: sql<number>`count(*)::int` })
+        .from(recipes)
+        .where(sql`${sql.join(conditions, sql` AND `)}`);
+      return result[0]?.count || 0;
     }
     
-    const result = await query;
+    const result = await db.select({ count: sql<number>`count(*)::int` }).from(recipes);
     return result[0]?.count || 0;
   }
 
