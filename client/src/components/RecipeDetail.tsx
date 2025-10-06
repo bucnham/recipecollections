@@ -3,13 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Clock, Users, ChefHat, Heart, ShoppingCart } from "lucide-react";
+import { Clock, Users, ChefHat, Heart, ShoppingCart, Play } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { CookMode } from "./CookMode";
 
 interface RecipeDetailProps {
   recipe: Recipe;
@@ -18,6 +19,7 @@ interface RecipeDetailProps {
 export function RecipeDetail({ recipe }: RecipeDetailProps) {
   const [checkedIngredients, setCheckedIngredients] = useState<Set<number>>(new Set());
   const [imageError, setImageError] = useState(false);
+  const [cookModeActive, setCookModeActive] = useState(false);
   const { toggleFavorite, isFavorite } = useFavorites();
   const saved = isFavorite(recipe.id);
   const { toast } = useToast();
@@ -84,6 +86,10 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
     setCheckedIngredients(newChecked);
   };
 
+  if (cookModeActive) {
+    return <CookMode recipe={recipe} onClose={() => setCookModeActive(false)} />;
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
@@ -110,6 +116,16 @@ export function RecipeDetail({ recipe }: RecipeDetailProps) {
             {recipe.title}
           </h1>
           <div className="flex flex-wrap gap-2">
+            <Button
+              size="lg"
+              variant="default"
+              onClick={() => setCookModeActive(true)}
+              data-testid="button-cook-mode"
+              className="gap-2"
+            >
+              <Play className="h-5 w-5" />
+              Cook Mode
+            </Button>
             <Button
               size="lg"
               variant={inShoppingList ? "default" : "outline"}
