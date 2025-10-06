@@ -13,6 +13,7 @@ import ShoppingList from "@/pages/ShoppingList";
 import MealPlans from "@/pages/MealPlans";
 import MealPlanDetail from "@/pages/MealPlanDetail";
 import Videos from "@/pages/Videos";
+import AskExpert from "@/pages/AskExpert";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/meal-plans" component={MealPlans} />
           <Route path="/meal-plans/:id" component={MealPlanDetail} />
           <Route path="/videos" component={Videos} />
+          <Route path="/ask-expert" component={AskExpert} />
           <Route path="/recipe/:id" component={RecipePage} />
         </>
       )}

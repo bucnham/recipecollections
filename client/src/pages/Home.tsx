@@ -7,7 +7,7 @@ import { Recipe } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Heart, LogOut, ShoppingCart, Calendar, Video } from "lucide-react";
+import { Heart, LogOut, ShoppingCart, Calendar, Video, MessageSquare } from "lucide-react";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -88,6 +88,14 @@ export default function Home() {
                   <span className="hidden sm:inline">Videos</span>
                 </Button>
               </Link>
+              {user?.isPremium && (
+                <Link href="/ask-expert">
+                  <Button variant="outline" className="gap-2" data-testid="button-ask-expert">
+                    <MessageSquare className="h-4 w-4" />
+                    <span className="hidden sm:inline">Ask Expert</span>
+                  </Button>
+                </Link>
+              )}
               <Link href="/shopping-list">
                 <Button variant="outline" className="gap-2" data-testid="button-shopping-list">
                   <ShoppingCart className="h-4 w-4" />
