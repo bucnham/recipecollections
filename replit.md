@@ -23,6 +23,8 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
   - `GET /api/shopping-list` - Get all recipes in shopping list
   - `GET /api/shopping-list/:recipeId/check` - Check if recipe is in shopping list
   - `DELETE /api/shopping-list` - Clear all recipes from shopping list
+  - `POST /api/cooking-questions` - Submit a cooking question (premium users only)
+  - `GET /api/cooking-questions` - Get user's submitted questions
 
 ### Frontend
 - React with TypeScript
@@ -34,6 +36,7 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
   - Recipe Detail (`/recipe/:id`) - View full recipe details with add to shopping list button
   - Shopping List (`/shopping-list`) - View shopping list with combined ingredients
   - My Recipes (`/my-recipes`) - View saved favorite recipes
+  - Ask Expert (`/ask-expert`) - Submit cooking questions to experts (premium users only)
 
 ## Recent Changes (October 6, 2025)
 - Migrated from in-memory storage to PostgreSQL database
@@ -71,6 +74,14 @@ A full-stack recipe browsing application with a database of 17,000+ recipes. Use
   - Ingredients list always visible below instructions
   - Screen Wake Lock API prevents device screen from sleeping
   - Automatically releases wake lock on exit or unmount
+- **Added Ask Expert feature (Premium Users):**
+  - Premium users can submit cooking questions to experts
+  - Simple form with textarea for question input
+  - Success message displayed after submission: "Thank you, we'll reply soon"
+  - Questions stored in database with user association
+  - Access gated by user premium status (isPremium field)
+  - Navigation button only visible to premium users
+  - Non-premium users see upgrade message when accessing the page
 
 ## Data Structure
 ```typescript
