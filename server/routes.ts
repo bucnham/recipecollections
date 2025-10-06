@@ -2,7 +2,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertRecipeSchema } from "@shared/schema";
+import { insertRecipeSchema, insertCookingQuestionSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -221,6 +221,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching video:", error);
       res.status(500).json({ error: "Failed to fetch video" });
+    }
+  });
+
+  // Cooking questions routes (premium users only)
+  // Submit a cooking question to experts
+  app.post("/api/cooking-questions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user || !user.isPremium) {
+        return res.status(403).json({ error: "This feature is only available to premium users" });
+      }
+
+      const validatedQuestion = insertCookingQuestionSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const newQuestion = await storage.submitCookingQuestion(validatedQuestion);
+      res.status(201).json(newQuestion);
+    } catch (error) {
+      console.error("Error submitting cooking question:", error);
+      res.status(400).json({ error: "Failed to submit question" });
+    }
+  });
+
+  // Get user's cooking questions
+  app.get("/api/cooking-questions", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const questions = await storage.getCookingQuestions(userId);
+      res.json(questions);
+    } catch (error) {
+      console.error("Error fetching cooking questions:", error);
+      res.status(500).json({ error: "Failed to fetch questions" });
     }
   });
 

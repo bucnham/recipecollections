@@ -33,6 +33,7 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  isPremium: integer("is_premium").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -167,3 +168,19 @@ export const insertVideoSchema = createInsertSchema(videos).omit({
 
 export type Video = typeof videos.$inferSelect;
 export type InsertVideo = z.infer<typeof insertVideoSchema>;
+
+// Cooking questions table - for premium users to ask experts
+export const cookingQuestions = pgTable("cooking_questions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  question: text("question").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertCookingQuestionSchema = createInsertSchema(cookingQuestions).omit({ 
+  id: true, 
+  createdAt: true 
+});
+
+export type CookingQuestion = typeof cookingQuestions.$inferSelect;
+export type InsertCookingQuestion = z.infer<typeof insertCookingQuestionSchema>;

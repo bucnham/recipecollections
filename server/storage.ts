@@ -1,5 +1,5 @@
 // Replit Auth integration - see blueprint:javascript_log_in_with_replit
-import { users, recipes, shoppingList, mealPlans, mealPlanEntries, videos, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem, type MealPlan, type InsertMealPlan, type MealPlanEntry, type InsertMealPlanEntry, type Video, type InsertVideo } from "@shared/schema";
+import { users, recipes, shoppingList, mealPlans, mealPlanEntries, videos, cookingQuestions, type User, type UpsertUser, type Recipe, type InsertRecipe, type ShoppingListItem, type InsertShoppingListItem, type MealPlan, type InsertMealPlan, type MealPlanEntry, type InsertMealPlanEntry, type Video, type InsertVideo, type CookingQuestion, type InsertCookingQuestion } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, sql, and } from "drizzle-orm";
 
@@ -34,6 +34,10 @@ export interface IStorage {
   getVideo(id: number): Promise<Video | undefined>;
   createVideo(video: InsertVideo): Promise<Video>;
   createVideos(videoList: InsertVideo[]): Promise<Video[]>;
+  
+  // Cooking question methods
+  submitCookingQuestion(question: InsertCookingQuestion): Promise<CookingQuestion>;
+  getCookingQuestions(userId: string): Promise<CookingQuestion[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -290,6 +294,22 @@ export class DatabaseStorage implements IStorage {
       .values(videoList)
       .returning();
     return newVideos;
+  }
+
+  // Cooking question methods
+  async submitCookingQuestion(question: InsertCookingQuestion): Promise<CookingQuestion> {
+    const [newQuestion] = await db
+      .insert(cookingQuestions)
+      .values(question)
+      .returning();
+    return newQuestion;
+  }
+
+  async getCookingQuestions(userId: string): Promise<CookingQuestion[]> {
+    return await db
+      .select()
+      .from(cookingQuestions)
+      .where(eq(cookingQuestions.userId, userId));
   }
 }
 
